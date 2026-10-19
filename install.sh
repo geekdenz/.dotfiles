@@ -310,6 +310,14 @@ if [ "$platform" = debian ]; then
   link_config /usr/bin/fdfind "$HOME/.local/bin/fd"
 fi
 
+# WSL has no xdg-open of its own, so programs such as herdr that run it to open
+# a clicked link get one that hands the link to Windows.
+# Docker containers on WSL share its kernel, so also require wslpath, which only
+# WSL distributions have.
+if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null && command -v wslpath >/dev/null 2>&1; then
+  link_config "$dotfiles_dir/bin/wsl-xdg-open" "$HOME/.local/bin/xdg-open"
+fi
+
 if [ "$platform" = msys2 ]; then
   # Native Windows builds of WezTerm and Neovim look in the Windows profile,
   # not in the MSYS2 home directory.

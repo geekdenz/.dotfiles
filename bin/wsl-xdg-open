@@ -1,0 +1,46 @@
+#!/bin/sh
+
+# xdg-open for WSL, which has no desktop to open things in: hand URLs to the
+# Windows default browser (or the app registered for the scheme, e.g. mailto:)
+# and files or folders to their default Windows app. install.sh links it as
+# ~/.local/bin/xdg-open on WSL only, so herdr and other programs that run
+# xdg-open to follow a clicked link reach Windows.
+
+if [ $# -ne 1 ]; then
+  echo "Usage: xdg-open <url | file | folder>" >&2
+  exit 2
+fi
+target=$1
+
+case "$target" in
+  file://*)
+    # file:///home/me/a%20b.txt -> /home/me/a b.txt
+    target=${target#file://}
+    target=$(printf '%s\n' "$target" | awk '{
+      out = ""
+      while (match($0, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        high = index("0123456789abcdef", tolower(substr($0, RSTART + 1, 1))) - 1
+        low = index("0123456789abcdef", tolower(substr($0, RSTART + 2, 1))) - 1
+        out = out substr($0, 1, RSTART - 1) sprintf("%c", 16 * high + low)
+        $0 = substr($0, RSTART + 3)
+      }
+      print out $0
+    }')
+    ;;
+  *:*)
+    if printf '%s' "$target" | grep -Eq '^[A-Za-z][A-Za-z0-9+.-]*:'; then
+      # FileProtocolHandler takes the URL as it is, unlike cmd.exe's start,
+      # which would split it at & and ^.
+      exec rundll32.exe url.dll,FileProtocolHandler "$target"
+    fi
+    ;;
+esac
+
+if [ ! -e "$target" ]; then
+  echo "xdg-open: $target does not exist" >&2
+  exit 1
+fi
+windows_path=$(wslpath -w "$target") || exit
+# explorer.exe exits with 1 even when it opened the file, so ignore its status.
+explorer.exe "$windows_path"
+exit 0
