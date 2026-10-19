@@ -165,6 +165,17 @@ function _webapp_id() {
     webapp_group=${webapp_group%%/*}
 }
 
+# Prints the ~/.env.dotfiles variable naming an environment's App Service, e.g. DOTFILES_UAT_WEBAPP for uat.
+function _webapp_var() {
+    printf 'DOTFILES_%s_WEBAPP' "$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')"
+}
+
+# Prints every environment that has a DOTFILES_<ENV>_WEBAPP line in ~/.env.dotfiles, e.g. uat.
+function _webapp_envs() {
+    sed -n 's/^\(export \)\{0,1\}DOTFILES_\([A-Z0-9_]*\)_WEBAPP=.*/\2/p' "$HOME/.env.dotfiles" 2>/dev/null |
+        tr '[:upper:]_' '[:lower:]-'
+}
+
 function _restart_webapp() {
     _webapp_id "$1" || return
     echo "Restarting $webapp_name..."
@@ -174,6 +185,65 @@ function _restart_webapp() {
 # Restart the UAT or staging App Service.
 function restart-uat() { _restart_webapp DOTFILES_UAT_WEBAPP; }
 function restart-staging() { _restart_webapp DOTFILES_STAGING_WEBAPP; }
+
+# Restart the production App Service after a confirmation, since the live site is briefly down.
+function restart-prod() {
+    local answer
+    _webapp_id DOTFILES_PROD_WEBAPP || return
+    printf 'Restart PRODUCTION (%s)? [y/N] ' "$webapp_name"
+    read -r answer
+    case "$answer" in
+        [yY] | [yY][eE][sS]) ;;
+        *) echo "Not restarted."; return 1 ;;
+    esac
+    _restart_webapp DOTFILES_PROD_WEBAPP
+}
+
+# Stop or start App Services by environment, e.g. `webapp-stop dev uat`, or `webapp-start all` for every
+# DOTFILES_<ENV>_WEBAPP in ~/.env.dotfiles. Stopping prod asks first, since it takes the live site down.
+function _webapp_power() {
+    local action=$1 verb env answer rc=0
+    shift
+    if [ $# -eq 0 ]; then
+        echo "Usage: webapp-$action <environment>... | all, e.g. webapp-$action uat" >&2
+        return 2
+    fi
+    if [ "$*" = all ]; then
+        set -- $(_webapp_envs)
+        if [ $# -eq 0 ]; then
+            echo "No DOTFILES_<ENV>_WEBAPP lines in ~/.env.dotfiles." >&2
+            return 1
+        fi
+    fi
+    case "$action" in
+        stop) verb=Stopping ;;
+        start) verb=Starting ;;
+    esac
+    if [ "$action" = stop ]; then
+        for env in "$@"; do
+            [ "$env" = prod ] || continue
+            _webapp_id DOTFILES_PROD_WEBAPP || return
+            printf 'Stop PRODUCTION (%s)? The live site stays down until webapp-start prod. [y/N] ' "$webapp_name"
+            read -r answer
+            case "$answer" in
+                [yY] | [yY][eE][sS]) ;;
+                *) echo "Nothing stopped."; return 1 ;;
+            esac
+        done
+    fi
+    for env in "$@"; do
+        if ! _webapp_id "$(_webapp_var "$env")"; then
+            rc=1
+            continue
+        fi
+        echo "$verb $env ($webapp_name)..."
+        az webapp "$action" --ids "$webapp_id" || rc=1
+    done
+    return $rc
+}
+
+function webapp-stop() { _webapp_power stop "$@"; }
+function webapp-start() { _webapp_power start "$@"; }
 
 # Stream the UAT App Service's logs until Ctrl-C. Container output only appears while
 # App Service logs > Application logging (Filesystem) is on for the app.
@@ -195,7 +265,7 @@ function webapp-env() {
         echo "Usage: webapp-env <environment>, e.g. webapp-env uat" >&2
         return 2
     fi
-    _webapp_id "DOTFILES_$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')_WEBAPP" || return
+    _webapp_id "$(_webapp_var "$1")" || return
     az webapp config appsettings list --name "$webapp_name" --resource-group "$webapp_group" --query "sort_by(@, &name)[].[name, value]" -o tsv |
         awk -F '\t' '{ print $1 "=" $2 }'
 }
