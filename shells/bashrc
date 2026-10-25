@@ -133,3 +133,14 @@ fi
 # >>> Codex installer >>>
 export PATH="$HOME/.local/bin:$PATH"
 # <<< Codex installer <<<
+
+# VS Code's `code` command from the Windows user install, on WSL only. Appended
+# so Linux commands of the same name still come first.
+vscode_bin='/mnt/c/Users/Tim.Heuer/AppData/Local/Programs/Microsoft VS Code/bin'
+if [[ "$(< /proc/sys/kernel/osrelease)" == *[Mm]icrosoft* ]] 2>/dev/null && [ -d "$vscode_bin" ]; then
+  case ":$PATH:" in
+    *":$vscode_bin:"*) ;;
+    *) export PATH="$PATH:$vscode_bin" ;;
+  esac
+fi
+unset vscode_bin

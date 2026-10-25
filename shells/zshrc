@@ -340,6 +340,17 @@ export PATH="$HOME/.nimble/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.local/share/bob/nvim-bin:$PATH"
 
+# VS Code's `code` command from the Windows user install, on WSL only. Appended
+# so Linux commands of the same name still come first.
+vscode_bin='/mnt/c/Users/Tim.Heuer/AppData/Local/Programs/Microsoft VS Code/bin'
+if [[ "$(< /proc/sys/kernel/osrelease)" == *[Mm]icrosoft* ]] 2>/dev/null && [ -d "$vscode_bin" ]; then
+  case ":$PATH:" in
+    *":$vscode_bin:"*) ;;
+    *) export PATH="$PATH:$vscode_bin" ;;
+  esac
+fi
+unset vscode_bin
+
 # Keep GnuPG/passphrase prompts in the active terminal.
 # Use zsh's $TTY; $(tty) runs in a pipe and reports "not a tty", which makes
 # pinentry-curses fail with "No such file or directory".
