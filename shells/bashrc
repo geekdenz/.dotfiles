@@ -126,6 +126,13 @@ done
 # $DL: the downloads folder. On WSL, set WIN_DOWNLOADS in ~/.env.dotfiles to use the
 # Windows one, e.g. WIN_DOWNLOADS=/mnt/c/Users/<you>/Downloads.
 export DL="${FROGONE_DOWNLOADS:-${WIN_DOWNLOADS:-$HOME/Downloads}}"
+
+# Claude Code keeps its temp files in /tmp/claude-<uid> and refuses to start if
+# another user owns that folder, which a root session at WSL boot can cause.
+# Use the per-user runtime folder instead, which only this user can create files in.
+if [ -z "${CLAUDE_CODE_TMPDIR:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] && [ -O "$XDG_RUNTIME_DIR" ]; then
+  export CLAUDE_CODE_TMPDIR="$XDG_RUNTIME_DIR"
+fi
 export FROGONE_PATH="${FROGONE_PATH:-$HOME/FrogOne}"
 export PANELPC_IP="${PANELPC_IP:-}"
 export PANELPC_HOST="${PANELPC_HOST:-$PANELPC_IP}"
