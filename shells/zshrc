@@ -292,7 +292,9 @@ export FROGONE_PATH="${FROGONE_PATH:-$HOME/FrogOne}"
 export PANELPC_IP="${PANELPC_IP:-}"
 export PANELPC_HOST="${PANELPC_HOST:-$PANELPC_IP}"
 export PATH=~/bin:$PATH
-export DL="${FROGONE_DOWNLOADS:-$HOME/Downloads}"
+# $DL: the downloads folder. On WSL, set WIN_DOWNLOADS in ~/.env.dotfiles to use the
+# Windows one, e.g. WIN_DOWNLOADS=/mnt/c/Users/<you>/Downloads.
+export DL="${FROGONE_DOWNLOADS:-${WIN_DOWNLOADS:-$HOME/Downloads}}"
 export F="${FROGONE_WSL_PATH:-$FROGONE_PATH}"
 
 
