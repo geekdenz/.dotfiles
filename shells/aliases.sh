@@ -102,7 +102,21 @@ alias e='code'
 alias flushdns='sudo systemd-resolve --flush-caches'
 alias po=poweroff
 #alias pbcopy='xclip -selection clipboard'
-alias pbpaste='xclip -selection clipboard -o'
+# pp: print the clipboard, e.g. `pp > notes.txt` or `$(pp)`. On WSL, WSLg shares the Windows clipboard with
+# Wayland, so wl-paste (wl-clipboard, from install.sh) reads it. Windows line endings are turned into Unix ones.
+function pp() {
+    if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-paste >/dev/null 2>&1; then
+        wl-paste --no-newline
+    elif [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then
+        xclip -selection clipboard -o
+    elif command -v powershell.exe >/dev/null 2>&1; then
+        powershell.exe -NoProfile -Command Get-Clipboard
+    else
+        echo "pp: no clipboard tool found (install wl-clipboard)." >&2
+        return 1
+    fi | sed 's/\r$//'
+}
+alias pbpaste=pp
 alias pbcopy='clip'
 alias l='ls -lah'
 alias ll='ls -lh'
