@@ -93,7 +93,7 @@ elif [[ -r "$HOME/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
 elif [[ -r "$HOME/.zsh/zsh-autosuggestions/autosuggestions.zsh" ]]; then
   source "$HOME/.zsh/zsh-autosuggestions/autosuggestions.zsh"
 fi
-plugins=(git gitfast git-extras debian bundler composer gitfast urltools web-search vi-mode docker docker-compose wd node jsontools gitignore gradle magic-enter)
+plugins=(git gitfast git-extras debian bundler composer gitfast urltools web-search vi-mode docker docker-compose wd node jsontools gitignore gradle magic-enter fancy-ctrl-z)
 #plugins=(debian bundler composer urltools web-search vi-mode docker docker-compose wd node jsontools gitignore gradle magic-enter)
 
 source $ZSH/oh-my-zsh.sh
