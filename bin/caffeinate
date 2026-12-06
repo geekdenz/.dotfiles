@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Blocks suspend/hibernate (hypridle's idle-suspend timeout, lid close, or a
+# manual `systemctl suspend`) until decaffeinate is run. Only sleep is
+# blocked -- idle screen locking keeps working normally.
+set -Eeuo pipefail
+
+pid_file="${XDG_RUNTIME_DIR:-/tmp}/caffeinate.pid"
+
+if [[ -f $pid_file ]] && kill -0 "$(cat "$pid_file")" 2>/dev/null; then
+  echo "Suspend is already blocked (pid $(cat "$pid_file")). Run decaffeinate to undo." >&2
+  exit 0
+fi
+
+setsid systemd-inhibit --what=sleep --who=caffeinate \
+  --why="Suspend blocked via caffeinate" --mode=block \
+  sleep infinity >/dev/null 2>&1 &
+disown
+echo $! >"$pid_file"
+echo "Suspend blocked (pid $!). Run decaffeinate to re-enable it."

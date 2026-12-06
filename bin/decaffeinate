@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Undoes caffeinate: releases the suspend-blocking inhibitor it started.
+set -Eeuo pipefail
+
+pid_file="${XDG_RUNTIME_DIR:-/tmp}/caffeinate.pid"
+
+if [[ ! -f $pid_file ]] || ! kill -0 "$(cat "$pid_file")" 2>/dev/null; then
+  echo "Suspend was not blocked." >&2
+  rm -f "$pid_file"
+  exit 0
+fi
+
+pid=$(cat "$pid_file")
+kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
+rm -f "$pid_file"
+echo "Suspend re-enabled."

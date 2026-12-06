@@ -330,6 +330,8 @@ if [ "$platform" = msys2 ]; then
 else
   link_config "$dotfiles_dir/gnupg/gpg-agent.conf" "$HOME/.gnupg/gpg-agent.conf"
   link_config "$dotfiles_dir/bin/browser-tab" "$HOME/.local/bin/browser-tab"
+  link_config "$dotfiles_dir/bin/caffeinate" "$HOME/.local/bin/caffeinate"
+  link_config "$dotfiles_dir/bin/decaffeinate" "$HOME/.local/bin/decaffeinate"
   link_config "$dotfiles_dir/shells/ssh_askpass.conf" "${XDG_CONFIG_HOME:-$HOME/.config}/environment.d/ssh_askpass.conf"
   link_config "$dotfiles_dir/systemd/user/ssh-agent.service" "$HOME/.config/systemd/user/ssh-agent.service"
 fi
