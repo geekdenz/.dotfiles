@@ -374,3 +374,5 @@ if [[ -n ${TTY:-} && $TTY != 'not a tty' ]]; then
 fi
 
 (( $+commands[mise] )) && eval "$(mise activate zsh)" # added by https://mise.run/zsh
+
+[ -f "$HOME/.config/laravel-cli/env.sh" ] && . "$HOME/.config/laravel-cli/env.sh"
