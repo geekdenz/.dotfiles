@@ -117,6 +117,9 @@ function pp() {
     fi | sed 's/\r$//'
 }
 alias pbpaste=pp
+# Text to speech (bin/say): rr reads Claude Code's last response, shh stops it.
+alias rr='say --last'
+alias shh='say --stop'
 alias pbcopy='clip'
 alias l='ls -lah'
 alias ll='ls -lh'
