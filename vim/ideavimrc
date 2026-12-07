@@ -23,6 +23,9 @@ silent! vunmap <leader><space>
 set easymotion
 set number
 set relativenumber
+" Yank and paste through the system clipboard. On Windows (also Rider joined to WSL or a dev container: IdeaVim runs in
+" the Windows client) "* and "+ are both the clipboard; on Linux "* is the X11 primary selection, so unnamedplus first.
+set clipboard^=unnamedplus
 set clipboard+=unnamed
 
 " Optional JetBrains integration. Comment out any of these if IdeaVim complains.
@@ -241,7 +244,7 @@ vnoremap ,h :s/\:\([a-zA-Z_]\+\)\s\+=>/\=printf("%s:", submatch(1))/g<CR><ESC>:l
 nnoremap ,ac :sp app/controllers/application_controller.rb<CR>
 
 " Paste from system clipboard.
-nnoremap ,p :set paste<CR>o<Esc>"*]p:set nopaste<CR>
+nnoremap ,p :set paste<CR>o<Esc>"+]p:set nopaste<CR>
 
 " Save and quit / old interactive Ruby helper.
 nnoremap ,rr <Esc>:wq<CR>
